@@ -172,8 +172,9 @@ async function gaReport(token, property, days) {
       ...two,
       metrics: [
         'activeUsers', 'newUsers', 'sessions', 'screenPageViews', 'totalUsers', 'engagementRate',
-        'averageSessionDuration', 'userEngagementDuration', 'screenPageViewsPerSession', 'bounceRate', 'engagedSessions',
-      ].map((name) => ({ name })),
+        'averageSessionDuration', 'userEngagementDuration', 'screenPageViewsPerSession', 'engagedSessions',
+      ].map((name) => ({ name })), // GA4 allows 10 metrics per request; bounce rate is 1 - engagementRate
+
     },
     {
       ...two,
@@ -279,15 +280,15 @@ async function gaReport(token, property, days) {
   const partial = optional.some((o) => o.status === 'rejected');
 
   const totalRows = rows(totalsR, true);
-  const metricsOf = (p) => totalRows.find((r) => r.p === p)?.m || Array(11).fill(0);
+  const metricsOf = (p) => totalRows.find((r) => r.p === p)?.m || Array(10).fill(0);
   const summary = (m) => ({
     users: m[0], newUsers: m[1], sessions: m[2], views: m[3], visitors: m[4],
     engagementRate: round(m[5]),
     avgSessionSeconds: round(m[6], 1),
     engagementSecondsPerUser: m[0] ? round(m[7] / m[0], 1) : 0,
     viewsPerSession: round(m[8], 2),
-    bounceRate: round(m[9]),
-    engagedSessions: m[10],
+    bounceRate: m[2] ? round(1 - m[5]) : 0,
+    engagedSessions: m[9],
   });
   const eng = ({ users, newUsers, sessions, views, ...rest }) => rest;
   const cur = summary(metricsOf(0));
