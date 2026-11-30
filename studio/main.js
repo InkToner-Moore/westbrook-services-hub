@@ -94,3 +94,32 @@ if (headline && canBlend) {
     }).observe(headline);
   }
 }
+
+// Google Analytics 4: the same property and ID as the shop page
+// (src/lib/analytics.ts), split by hostname in the reports. Only the live domain
+// sends, so the staging copy and local previews stay out. Empty ID: off.
+const GA_MEASUREMENT_ID = "";
+if (GA_MEASUREMENT_ID && location.hostname === "studio.inktonermoore.ca") {
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function gtag() { window.dataLayer.push(arguments); };
+  gtag("js", new Date());
+  gtag("config", GA_MEASUREMENT_ID, {
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false,
+  });
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
+  document.head.appendChild(script);
+
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest && event.target.closest("a[href]");
+    if (!link) return;
+    const href = link.getAttribute("href");
+    const method = href.startsWith("tel:") ? "phone"
+      : href.startsWith("mailto:") ? "email"
+      : href.includes("google.com/maps") ? "map"
+      : null;
+    if (method) gtag("event", "contact_click", { method });
+  });
+}

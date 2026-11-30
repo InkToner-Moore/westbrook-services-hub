@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 import { Input } from "@/components/ui/input";
 import { Package, Loader2, ExternalLink, AlertCircle } from "lucide-react";
 import { useTheme } from "@/hooks/useTheme";
@@ -79,6 +80,7 @@ const SmartTracker = ({ className = "", showHeader = true, variant = "card" }: S
     if (!courier) return;
 
     setSelectedCourier(courierId);
+    trackEvent("track_package", { courier: courier.id });
     setTransferringTo(courier.name);
 
     const trackingUrl = `${courier.url}${encodeURIComponent(number)}`;
