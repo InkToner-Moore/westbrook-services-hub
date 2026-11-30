@@ -9,7 +9,7 @@ compatibility_date = "2024-11-01"
 ALLOWED_ORIGIN = "https://ink-toner-moore.pages.dev,https://inktonermoore.ca"
 ANTHROPIC_MODEL = "claude-haiku-5-5"
 # The numeric GA4 property behind G-95X7G1SMZ2, read by /analytics/report.
-GA4_PROPERTY_ID = ""
+GA4_PROPERTY_ID = "566254060"
 
 # ANTHROPIC_API_KEY is a SECRET: never put it here. Set it once with
 #   wrangler secret put ANTHROPIC_API_KEY
