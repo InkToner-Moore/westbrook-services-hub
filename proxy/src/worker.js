@@ -1,4 +1,5 @@
 import { handleManager } from './manager.js';
+import { handleAnalytics } from './analytics.js';
 
 // AI Mode routing proxy (Cloudflare Worker).
 //
@@ -334,6 +335,15 @@ export default {
         return json(body, status, corsOrigin);
       } catch {
         return json({ error: 'manager_failed' }, 500, corsOrigin);
+      }
+    }
+    // Manager-only website analytics (GA4 + Search Console), see analytics.js.
+    if (pathname.startsWith('/analytics/')) {
+      try {
+        const { status, body } = await handleAnalytics(pathname, payload, env, origin);
+        return json(body, status, corsOrigin);
+      } catch {
+        return json({ error: 'analytics_failed' }, 500, corsOrigin);
       }
     }
 

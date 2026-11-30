@@ -8,6 +8,7 @@
 
 export const GA_MEASUREMENT_ID = "G-95X7G1SMZ2";
 const LIVE_HOST = "inktonermoore.ca";
+const CONTACT_EVENTS = { phone: "call_click", email: "email_click", map: "directions_click" } as const;
 
 type Gtag = (...args: unknown[]) => void;
 declare global {
@@ -49,7 +50,8 @@ export function initAnalytics(): void {
       : href.startsWith("mailto:") ? "email"
       : /google\.[a-z.]+\/maps|maps\.app\.goo\.gl/.test(href) ? "map"
       : null;
-    if (method) trackEvent("contact_click", { method });
+    // One event per kind, so GA4 counts each without a custom dimension.
+    if (method) trackEvent(CONTACT_EVENTS[method], { method });
   });
 }
 

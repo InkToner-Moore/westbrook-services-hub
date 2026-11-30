@@ -16,6 +16,7 @@ import StaffSettings from "./pages/StaffSettings";
 import StaffNotes from "./pages/StaffNotes";
 import StaffInventory from "./pages/StaffInventory";
 import StaffTimesheet from "./pages/StaffTimesheet";
+import StaffAnalytics from "./pages/StaffAnalytics";
 import ProtectedRoute from "./components/ProtectedRoute";
 import NotFound from "./pages/NotFound";
 import { useAuth } from "./hooks/useAuth";
@@ -80,6 +81,7 @@ const AppRoutes = () => {
           <Route path="notes" element={<StaffNotes />} />
           <Route path="inventory" element={<StaffInventory />} />
           <Route path="timesheet" element={<StaffTimesheet />} />
+          <Route path="analytics" element={<StaffAnalytics />} />
         </Route>
       </Route>
 

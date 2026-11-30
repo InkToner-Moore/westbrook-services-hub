@@ -10,6 +10,7 @@ import {
   Boxes,
   BookMarked,
   Clock,
+  BarChart3,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -110,6 +111,17 @@ export const TOOL_TILES: Tile[] = [
     label: 'Timesheet',
     icon: Clock,
     route: '/staff/timesheet',
+    active: 'bg-pub-ink text-pub-counter border-pub-ink',
+    idleIcon: 'text-pub-ink',
+    tint: 'bg-pub-sunk',
+    enabled: true,
+  },
+  {
+    // Manager only: the page asks for the manager sign in before it loads anything.
+    key: 'analytics',
+    label: 'Analytics',
+    icon: BarChart3,
+    route: '/staff/analytics',
     active: 'bg-pub-ink text-pub-counter border-pub-ink',
     idleIcon: 'text-pub-ink',
     tint: 'bg-pub-sunk',
