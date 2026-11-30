@@ -12,10 +12,10 @@ permissions:
 env:
   # The commit of the new customer page that goes live. Changing it on main is the
   # release step (the push to main runs this workflow).
-  PUBLIC_REF: 714ff072a114c0dbfa68a2f0d8c1d22ca9d67bfa
+  PUBLIC_REF: 3c63b54fd513be1a84976ee66f6e128a90c0433e
   # The commit of the V2 staff app served at /v2/ (opt-in per device, V1 stays the
   # default at /staff). Changing it on main releases a newer V2 staff app.
-  STAFF_V2_REF: 4e1468c9b11613c61c58e85bfb4351d778d117f7
+  STAFF_V2_REF: 3c63b54fd513be1a84976ee66f6e128a90c0433e
 
 concurrency:
   group: pages
