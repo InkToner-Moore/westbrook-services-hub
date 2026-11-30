@@ -81,6 +81,8 @@ const SmartTracker = ({ className = "", showHeader = true, variant = "card" }: S
 
     setSelectedCourier(courierId);
     trackEvent("track_package", { courier: courier.id });
+    // One event per courier, so GA4 can split them without a custom dimension.
+    trackEvent(`track_package_${courier.id}`);
     setTransferringTo(courier.name);
 
     const trackingUrl = `${courier.url}${encodeURIComponent(number)}`;

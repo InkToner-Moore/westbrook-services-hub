@@ -121,6 +121,14 @@ if (GA_MEASUREMENT_ID && location.hostname === "studio.inktonermoore.ca") {
       : href.includes("google.com/maps") ? "map"
       : null;
     // One event per kind, as on the shop page (src/lib/analytics.ts).
-    if (method) gtag("event", { phone: "call_click", email: "email_click", map: "directions_click" }[method], { method });
+    if (method) {
+      gtag("event", { phone: "call_click", email: "email_click", map: "directions_click" }[method], { method });
+      return;
+    }
+    // The three buttons that matter, by where they point. Event names carry the
+    // meaning because GA4 cannot split by parameter without a custom dimension.
+    if (href === "#contact") gtag("event", "quote_click");
+    else if (href === "#proof") gtag("event", "example_click");
+    else if (/^https:\/\/inktonermoore\.ca\/?$/.test(href)) gtag("event", "shop_site_click");
   });
 }

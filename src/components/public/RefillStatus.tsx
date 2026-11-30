@@ -50,13 +50,16 @@ const RefillStatus = () => {
       if (matches.length > 0) {
         setRefillResults(matches);
         trackEvent("refill_check", { result: "found" });
+        trackEvent("refill_check_found");
       } else {
         setRefillNotFound(true);
         trackEvent("refill_check", { result: "not_found" });
+        trackEvent("refill_check_not_found");
       }
     } catch (error) {
       console.error("Failed to check refill status:", error);
       trackEvent("refill_check", { result: "error" });
+        trackEvent("refill_check_error");
       setRefillError("That didn't go through. Check your connection and try again, or give us a call.");
     } finally {
       setRefillLoading(false);

@@ -8,6 +8,7 @@
 
 export const GA_MEASUREMENT_ID = "G-95X7G1SMZ2";
 const LIVE_HOST = "inktonermoore.ca";
+const STUDIO_ORIGIN = "https://studio.inktonermoore.ca";
 const CONTACT_EVENTS = { phone: "call_click", email: "email_click", map: "directions_click" } as const;
 
 type Gtag = (...args: unknown[]) => void;
@@ -51,7 +52,17 @@ export function initAnalytics(): void {
       : /google\.[a-z.]+\/maps|maps\.app\.goo\.gl/.test(href) ? "map"
       : null;
     // One event per kind, so GA4 counts each without a custom dimension.
-    if (method) trackEvent(CONTACT_EVENTS[method], { method });
+    if (method) {
+      trackEvent(CONTACT_EVENTS[method], { method });
+      return;
+    }
+    // Other taps worth counting: a service chip or row, the studio, the staff login.
+    // The kind is part of the event name; GA4 cannot split by parameter without a
+    // custom dimension.
+    const service = href.match(/^#service-([a-z]+)$/);
+    if (service) trackEvent(`service_click_${service[1]}`);
+    else if (href.startsWith(STUDIO_ORIGIN)) trackEvent("studio_click");
+    else if (href === "/staff" || href.startsWith("/staff/")) trackEvent("staff_login_click");
   });
 }
 
