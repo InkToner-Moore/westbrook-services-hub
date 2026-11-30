@@ -27,6 +27,42 @@ together; there is no separate customer repo and staff repo.
    direction. It tried the proxy deploy listed under "Waiting on Parsa" below and could
    not: the Cloudflare login on this machine is still expired.
 
+## Update (written 2026-11-29, SEO, Google 403, GA4 and staff Analytics session)
+
+**inktonermoore.ca is indexed by Google** (Search Console confirmed 2026-11-29). Before
+this, a search for the shop's name only showed studio.inktonermoore.ca.
+
+- **The real cause was a 403 to Googlebot.** Cloudflare's managed rule "Block AI
+  training crawlers" (ruleset "Cloudflare Bot Management rules for all plans") blocked
+  real Googlebot (AS15169) on `/`. Parsa turned it off on 2026-11-29; the next crawl
+  indexed the page. A spoofed Googlebot user agent from elsewhere always got 200, so
+  only Search Console's live test or Cloudflare Security Events show this kind of block.
+  Studio is in the same zone and was covered by the same rule.
+- **SEO fixes shipped** (PRs #14, #15): canonical, a real title, `Store` JSON-LD and a
+  crawlable fallback in `public.html`; `public/sitemap.xml` and a robots.txt naming it
+  (`/staff` and `/v2/` disallowed) on `main`; studio got a canonical and Organization
+  JSON-LD with the shop as parent. The street address in the JSON-LD (1200 37 St SW) is
+  from memory; Parsa to confirm it against the Business Profile.
+- **GA4** `G-95X7G1SMZ2` on the customer page (`src/lib/analytics.ts`) and studio
+  (`studio/main.js`), live-hostname only, Google signals off. Linked to Search Console.
+  Events: `track_package`, `refill_check`, `call_click`, `email_click`,
+  `directions_click` (`contact_click` is the older combined name). PRs #16, #17, #19.
+- **Staff Analytics** (V2 `/staff/analytics`, manager only, PRs #18, #19): the worker's
+  `POST /analytics/report` checks the Firebase ID token for `manager: true`, then reads
+  GA4 and Search Console with `FIREBASE_SA_PROD` (or `GA_SA`). No Google credential in
+  the browser. `GA4_PROPERTY_ID` in `proxy/wrangler.toml` is still empty: fill it with
+  the numeric property ID (Admin API `accountSummaries` once the APIs answer) and
+  redeploy the worker. The service account
+  `firebase-adminsdk-fbsvc@inktonermoore.iam.gserviceaccount.com` is a GA4 Viewer and a
+  Search Console user; Parsa enabled the Analytics Data, Search Console and Analytics
+  Admin APIs on project `inktonermoore` on 2026-11-29 (they were still propagating
+  when this was written).
+- **In flight:** a richer Analytics screen (trends, realtime, audience, map, funnel,
+  Search tab) on branch `staff-analytics-v2`, not merged yet.
+- **Open with Parsa:** whether to add robots.txt rules asking AI training crawlers
+  (GPTBot, ClaudeBot, CCBot, Google-Extended and similar) to stay out, instead of the
+  Cloudflare rule that caught Googlebot.
+
 ## Update (written 2026-11-10, receipts customer and terms session)
 
 Branch `receipt-customer-terms` (off `receipt-terms-no-scan`); `origin/dev` = its tip.
