@@ -23,12 +23,12 @@ function QueryTable({ queries }: { queries: SearchSummary['queries'] }) {
     return (typeof x === 'string' ? x.localeCompare(y as string) : (x as number) - (y as number)) * sort.dir;
   }), [queries, sort]);
   if (queries.length === 0) return <EmptyNote>No searches in this period yet.</EmptyNote>;
-  const head = (key: SortKey, label: string, align = 'text-right') => {
+  const head = (key: SortKey, label: string, align = 'text-right', width = '') => {
     const on = sort.key === key;
     return (
-      <th scope="col" aria-sort={on ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'} className={`p-0 font-medium ${align}`}>
+      <th scope="col" aria-sort={on ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'} className={`p-0 font-medium ${align} ${width}`}>
         <button type="button" onClick={() => setSort({ key, dir: on ? (sort.dir === 1 ? -1 : 1) : key === 'query' || key === 'position' ? 1 : -1 })}
-          className={`inline-flex min-h-11 w-full items-center gap-0.5 px-2 text-[12px] ${align === 'text-right' ? 'justify-end' : 'justify-start'} ${on ? 'text-pub-ink' : 'text-pub-muted'}`}>
+          className={`inline-flex min-h-11 w-full items-center gap-0.5 px-1.5 text-[12px] ${align === 'text-right' ? 'justify-end' : 'justify-start'} ${on ? 'text-pub-ink' : 'text-pub-muted'}`}>
           {label}
           {on && (sort.dir === 1 ? <ArrowUp className="h-3 w-3" aria-hidden="true" /> : <ArrowDown className="h-3 w-3" aria-hidden="true" />)}
         </button>
@@ -41,20 +41,20 @@ function QueryTable({ queries }: { queries: SearchSummary['queries'] }) {
         <thead>
           <tr className="border-b border-pub-edge">
             {head('query', 'Search', 'text-left')}
-            {head('clicks', 'Clicks')}
-            {head('impressions', 'Seen')}
-            {head('ctr', 'Click %')}
-            {head('position', 'Place')}
+            {head('clicks', 'Clicks', 'text-right', 'w-[14%]')}
+            {head('impressions', 'Seen', 'text-right', 'w-[14%]')}
+            {head('ctr', 'Click %', 'text-right', 'w-[15%]')}
+            {head('position', 'Place', 'text-right', 'w-[13%]')}
           </tr>
         </thead>
         <tbody>
           {rows.map((q) => (
             <tr key={q.query} className="border-b border-pub-edge last:border-0 text-pub-ink">
-              <td className="w-[34%] break-words px-2 py-2.5 text-[14px] leading-snug">{q.query}</td>
-              <td className="px-2 py-2.5 text-right font-mono tabular-nums">{fmt(q.clicks)}</td>
-              <td className="px-2 py-2.5 text-right font-mono tabular-nums">{fmt(q.impressions)}</td>
-              <td className="px-2 py-2.5 text-right font-mono tabular-nums">{pct(q.ctr, 1)}</td>
-              <td className="px-2 py-2.5 text-right font-mono tabular-nums">{q.position.toFixed(1)}</td>
+              <td className="break-words px-2 py-2.5 text-[14px] leading-snug">{q.query}</td>
+              <td className="px-1.5 py-2.5 text-right font-mono tabular-nums">{fmt(q.clicks)}</td>
+              <td className="px-1.5 py-2.5 text-right font-mono tabular-nums">{fmt(q.impressions)}</td>
+              <td className="px-1.5 py-2.5 text-right font-mono tabular-nums">{pct(q.ctr, 1)}</td>
+              <td className="px-1.5 py-2.5 text-right font-mono tabular-nums">{q.position.toFixed(1)}</td>
             </tr>
           ))}
         </tbody>
