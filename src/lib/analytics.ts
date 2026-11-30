@@ -6,7 +6,7 @@
 // apps (which never call initAnalytics) send nothing. Events never carry a name,
 // tracking number or anything else a customer typed.
 
-export const GA_MEASUREMENT_ID = "";
+export const GA_MEASUREMENT_ID = "G-95X7G1SMZ2";
 const LIVE_HOST = "inktonermoore.ca";
 
 type Gtag = (...args: unknown[]) => void;

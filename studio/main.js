@@ -98,7 +98,7 @@ if (headline && canBlend) {
 // Google Analytics 4: the same property and ID as the shop page
 // (src/lib/analytics.ts), split by hostname in the reports. Only the live domain
 // sends, so the staging copy and local previews stay out. Empty ID: off.
-const GA_MEASUREMENT_ID = "";
+const GA_MEASUREMENT_ID = "G-95X7G1SMZ2";
 if (GA_MEASUREMENT_ID && location.hostname === "studio.inktonermoore.ca") {
   window.dataLayer = window.dataLayer || [];
   window.gtag = function gtag() { window.dataLayer.push(arguments); };
