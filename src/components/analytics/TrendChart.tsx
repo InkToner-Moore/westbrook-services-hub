@@ -21,11 +21,13 @@ interface Props {
 
 const M = { top: 10, right: 12, bottom: 24, left: 34 };
 
+// The axis top: four equal whole-number steps of 1, 2 or 5 x 10^k, so every tick
+// label is a round number (0, 5, 10, 15, 20 rather than 0, 3, 5, 8, 10).
 function niceMax(value: number): number {
-  if (value <= 4) return 4;
-  const pow = 10 ** Math.floor(Math.log10(value));
-  for (const step of [1, 2, 2.5, 5, 10]) if (step * pow >= value) return step * pow;
-  return 10 * pow;
+  const raw = Math.max(1, value / 4);
+  const pow = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 5, 10].map((m) => m * pow).find((st) => st >= raw && Number.isInteger(st)) ?? Math.ceil(raw);
+  return step * 4;
 }
 
 export function TrendChart({
