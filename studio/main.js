@@ -120,6 +120,7 @@ if (GA_MEASUREMENT_ID && location.hostname === "studio.inktonermoore.ca") {
       : href.startsWith("mailto:") ? "email"
       : href.includes("google.com/maps") ? "map"
       : null;
-    if (method) gtag("event", "contact_click", { method });
+    // One event per kind, as on the shop page (src/lib/analytics.ts).
+    if (method) gtag("event", { phone: "call_click", email: "email_click", map: "directions_click" }[method], { method });
   });
 }
