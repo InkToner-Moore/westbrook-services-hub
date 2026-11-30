@@ -1,5 +1,6 @@
 import { useShopSettings } from "@/lib/shopSettings";
 import { useEffect, useRef, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 import { calgaryNow, openState, DAY_NAMES, formatHour } from "@/lib/storeInfo";
 
 const Hours = () => {
@@ -27,6 +28,19 @@ const Hours = () => {
     );
     if (ref.current) observer.observe(ref.current);
 
+    return () => observer.disconnect();
+  }, []);
+  // Counted once per page load, when the Hours section first scrolls into view.
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        trackEvent("hours_view");
+        observer.disconnect();
+      }
+    }, { threshold: 0.3 });
+    observer.observe(node);
     return () => observer.disconnect();
   }, []);
   const status = openState(now, settings.week);
