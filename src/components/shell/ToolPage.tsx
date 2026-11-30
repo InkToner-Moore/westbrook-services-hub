@@ -7,7 +7,7 @@ import { Settings, type LucideIcon } from 'lucide-react';
 import { useTheme } from '@/contexts/ThemeContext';
 import { TOOL_TILES } from './tiles';
 
-export type ToolKey = 'tracking' | 'receipts' | 'cartridges' | 'notes' | 'inventory' | 'directory' | 'timesheet' | 'settings';
+export type ToolKey = 'tracking' | 'receipts' | 'cartridges' | 'notes' | 'inventory' | 'directory' | 'timesheet' | 'analytics' | 'settings';
 
 // The title bar: the tile's icon in a quiet outlined square, its label, and a
 // short line saying what the page is for.

@@ -33,7 +33,7 @@
 const IDENTITY_TOOLKIT_AUD =
   'https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit';
 const MANAGER_PIN_DOC = 'manager'; // accessPins/manager holds the shop manager PIN
-const PROD_ORIGIN = 'https://inktonermoore.ca';
+export const PROD_ORIGIN = 'https://inktonermoore.ca';
 const SECURETOKEN_JWKS =
   'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 
@@ -97,32 +97,32 @@ function b64urlDecode(text) {
   return out;
 }
 
-// Returns the uid of a valid Firebase ID token for `project`, or '' when the
+// Returns the claims of a valid Firebase ID token for `project`, or null when the
 // token is missing, expired, for another project, or not signed by Google.
-async function verifiedUid(idToken, project) {
-  if (typeof idToken !== 'string') return '';
+export async function verifiedClaims(idToken, project) {
+  if (typeof idToken !== 'string') return null;
   const parts = idToken.split('.');
-  if (parts.length !== 3) return '';
+  if (parts.length !== 3) return null;
   let header;
   let claims;
   try {
     header = JSON.parse(new TextDecoder().decode(b64urlDecode(parts[0])));
     claims = JSON.parse(new TextDecoder().decode(b64urlDecode(parts[1])));
   } catch {
-    return '';
+    return null;
   }
-  if (header.alg !== 'RS256' || !header.kid) return '';
+  if (header.alg !== 'RS256' || !header.kid) return null;
   const now = Math.floor(Date.now() / 1000);
-  if (claims.aud !== project) return '';
-  if (claims.iss !== `https://securetoken.google.com/${project}`) return '';
-  if (typeof claims.sub !== 'string' || !claims.sub) return '';
-  if (!(claims.exp > now) || !(claims.iat <= now + 300)) return '';
+  if (claims.aud !== project) return null;
+  if (claims.iss !== `https://securetoken.google.com/${project}`) return null;
+  if (typeof claims.sub !== 'string' || !claims.sub) return null;
+  if (!(claims.exp > now) || !(claims.iat <= now + 300)) return null;
 
   const res = await fetch(SECURETOKEN_JWKS);
-  if (!res.ok) return '';
+  if (!res.ok) return null;
   const { keys } = await res.json();
   const jwk = (keys || []).find((k) => k.kid === header.kid);
-  if (!jwk) return '';
+  if (!jwk) return null;
   const key = await crypto.subtle.importKey(
     'jwk',
     jwk,
@@ -136,7 +136,13 @@ async function verifiedUid(idToken, project) {
     b64urlDecode(parts[2]),
     new TextEncoder().encode(`${parts[0]}.${parts[1]}`),
   );
-  return ok ? claims.sub : '';
+  return ok ? claims : null;
+}
+
+// The uid of a valid Firebase ID token for `project`, or ''.
+async function verifiedUid(idToken, project) {
+  const claims = await verifiedClaims(idToken, project);
+  return claims ? claims.sub : '';
 }
 
 async function signJwt(sa, claims) {
@@ -163,11 +169,16 @@ async function mintCustomToken(sa, uid, claims) {
 }
 
 // A short-lived Google OAuth access token for the Firestore REST API.
-async function adminAccessToken(sa) {
+function adminAccessToken(sa) {
+  return googleAccessToken(sa, 'https://www.googleapis.com/auth/datastore');
+}
+
+// A short-lived Google OAuth access token for `scope` (space-separated scopes).
+export async function googleAccessToken(sa, scope) {
   const now = Math.floor(Date.now() / 1000);
   const assertion = await signJwt(sa, {
     iss: sa.client_email,
-    scope: 'https://www.googleapis.com/auth/datastore',
+    scope,
     aud: 'https://oauth2.googleapis.com/token',
     iat: now,
     exp: now + 3600,
