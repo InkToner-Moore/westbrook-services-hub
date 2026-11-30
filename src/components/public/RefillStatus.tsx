@@ -2,6 +2,7 @@ import { useShopSettings, phoneHref } from "@/lib/shopSettings";
 import { useRef, useState } from "react";
 import { Search, Loader2, CheckCircle, Clock, AlertCircle } from "lucide-react";
 import { queryCollection } from "@/lib/firestore";
+import { trackEvent } from "@/lib/analytics";
 import { ORDER_STATUS_COLLECTION, OrderStatusDoc, normalizeLastName } from "@/lib/orderStatus";
 
 
@@ -48,11 +49,14 @@ const RefillStatus = () => {
 
       if (matches.length > 0) {
         setRefillResults(matches);
+        trackEvent("refill_check", { result: "found" });
       } else {
         setRefillNotFound(true);
+        trackEvent("refill_check", { result: "not_found" });
       }
     } catch (error) {
       console.error("Failed to check refill status:", error);
+      trackEvent("refill_check", { result: "error" });
       setRefillError("That didn't go through. Check your connection and try again, or give us a call.");
     } finally {
       setRefillLoading(false);

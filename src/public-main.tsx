@@ -7,6 +7,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { loadShopSettings } from "@/lib/shopSettings";
+import { initAnalytics } from "@/lib/analytics";
 import PublicHome from "@/pages/PublicHome";
 import "./index.css";
 
@@ -28,6 +29,7 @@ export const ServerRoute = () => {
 };
 
 void loadShopSettings();
+initAnalytics();
 
 createRoot(document.getElementById("root")!).render(
   <QueryClientProvider client={queryClient}>

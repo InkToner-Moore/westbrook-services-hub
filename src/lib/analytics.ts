@@ -1,0 +1,58 @@
+// Google Analytics 4 for the customer page. One property covers inktonermoore.ca and
+// studio.inktonermoore.ca (studio/main.js loads the same ID); reports split them by
+// hostname. Linked to Search Console, so search queries show up next to visits.
+//
+// It only sends from the live domain: staging, previews, localhost and the staff
+// apps (which never call initAnalytics) send nothing. Events never carry a name,
+// tracking number or anything else a customer typed.
+
+export const GA_MEASUREMENT_ID = "";
+const LIVE_HOST = "inktonermoore.ca";
+
+type Gtag = (...args: unknown[]) => void;
+declare global {
+  interface Window {
+    dataLayer?: unknown[];
+    gtag?: Gtag;
+  }
+}
+
+let enabled = false;
+
+export function initAnalytics(): void {
+  if (enabled || !GA_MEASUREMENT_ID || window.location.hostname !== LIVE_HOST) return;
+  enabled = true;
+
+  window.dataLayer = window.dataLayer || [];
+  // gtag.js reads the real `arguments` object, so this cannot be an arrow function.
+  window.gtag = function gtag() {
+    // eslint-disable-next-line prefer-rest-params
+    window.dataLayer!.push(arguments);
+  };
+  window.gtag("js", new Date());
+  window.gtag("config", GA_MEASUREMENT_ID, {
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false,
+  });
+
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
+  document.head.appendChild(script);
+
+  // Calls, emails and map taps, wherever the link sits on the page.
+  document.addEventListener("click", (event) => {
+    const link = (event.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+    if (!link) return;
+    const href = link.getAttribute("href") || "";
+    const method = href.startsWith("tel:") ? "phone"
+      : href.startsWith("mailto:") ? "email"
+      : /google\.[a-z.]+\/maps|maps\.app\.goo\.gl/.test(href) ? "map"
+      : null;
+    if (method) trackEvent("contact_click", { method });
+  });
+}
+
+export function trackEvent(name: string, params: Record<string, string | number> = {}): void {
+  if (enabled) window.gtag?.("event", name, params);
+}
