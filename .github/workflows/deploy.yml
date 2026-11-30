@@ -15,7 +15,7 @@ env:
   PUBLIC_REF: 87f59cddba30fc692b27d7f840e10752d44d8b72
   # The commit of the V2 staff app served at /v2/ (opt-in per device, V1 stays the
   # default at /staff). Changing it on main releases a newer V2 staff app.
-  STAFF_V2_REF: 87f59cddba30fc692b27d7f840e10752d44d8b72
+  STAFF_V2_REF: 7e47b18956c5369e4c055ab1af9b09a16689b68e
 
 concurrency:
   group: pages
