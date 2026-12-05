@@ -13,3 +13,39 @@ GA4_PROPERTY_ID = "566254060"
 
 # ANTHROPIC_API_KEY is a SECRET: never put it here. Set it once with
 #   wrangler secret put ANTHROPIC_API_KEY
+
+# ---- Designs, DEV only ----------------------------------------------------------
+# `wrangler deploy --env dev` deploys a SEPARATE script, inktonermoore-ai-proxy-dev,
+# so dev work never redeploys the worker prod uses. Only Designs is meant to run
+# there (no ANTHROPIC_API_KEY is set on it). See docs/designs/PLAN.md.
+#
+# Secrets for this env (wrangler secret put <NAME> --env dev):
+#   FIREBASE_SA   the DEV service account JSON (keyvault westbrook_firebase_dev)
+#   HARNESS_KEY   bearer key for POST /designs/import (Claude harness)
+# The manager PIN is checked by the shared worker over the MANAGER service binding
+# (same PIN, same pepper), so this env needs no PIN_PEPPER.
+[env.dev]
+name = "inktonermoore-ai-proxy-dev"
+workers_dev = true
+
+[env.dev.vars]
+ALLOWED_ORIGIN = "https://dev.inktonermoore.ca,https://ink-toner-moore.pages.dev,http://localhost:8080"
+DESIGNS_ENV = "dev"
+PUBLIC_BASE = "https://dev.inktonermoore.ca"
+STAFF_BASE = "https://dev.inktonermoore.ca/staff/designs"
+# An origin the shared worker maps to the DEV Firebase project.
+MANAGER_ORIGIN = "https://ink-toner-moore.pages.dev"
+
+[[env.dev.kv_namespaces]]
+binding = "DESIGNS"
+id = "DEV_KV_ID_PENDING" # set when the dev namespace is created (docs/designs/HANDOFF.md)
+
+[[env.dev.services]]
+binding = "MANAGER"
+service = "inktonermoore-ai-proxy"
+
+# Routes are added once approved; until then the worker answers on its workers.dev URL.
+# routes = [
+#   { pattern = "dev.inktonermoore.ca/d/*", zone_name = "inktonermoore.ca" },
+#   { pattern = "dev.inktonermoore.ca/a/*", zone_name = "inktonermoore.ca" },
+# ]

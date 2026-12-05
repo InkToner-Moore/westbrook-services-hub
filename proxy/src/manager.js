@@ -64,7 +64,7 @@ async function sha256Hex(text) {
     .join('');
 }
 
-function hashPin(pin, pepper) {
+export function hashPin(pin, pepper) {
   return sha256Hex(`${pepper || ''}:${pin}`);
 }
 
