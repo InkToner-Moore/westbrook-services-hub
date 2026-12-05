@@ -58,7 +58,9 @@ Still open, for the next session:
 - **Sign-up must be off** in both Firebase projects (Authentication -> Settings ->
   User actions -> untick "Enable create (sign-up)"). Otherwise anyone can create an
   account through the public API and pass every `request.auth != null` rule, in the
-  existing app too. Check it; if it is on, that is a separate, urgent fix for Parsa.
+  existing app too. **Checked 2026-12-05: sign-up is ON in DEV** (`disabledUserSignup`
+  false). Prod was not checked (prod is off-limits here); if it is on there too, any
+  stranger can read staff collections on the live site. Separate, urgent, Parsa's call.
 - **QR budget.** Cap the number of distinct QR targets per design (e.g. 12) and
   measure publish CPU on the deployed worker.
 - **workers.dev phase.** Before the dev routes exist, set `PUBLIC_BASE` to the
