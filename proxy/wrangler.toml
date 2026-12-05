@@ -38,14 +38,14 @@ MANAGER_ORIGIN = "https://ink-toner-moore.pages.dev"
 
 [[env.dev.kv_namespaces]]
 binding = "DESIGNS"
-id = "DEV_KV_ID_PENDING" # set when the dev namespace is created (docs/designs/HANDOFF.md)
+id = "2cf95bffbcc04168a6745ac1a6a4014c" # designs-dev
 
 [[env.dev.services]]
 binding = "MANAGER"
 service = "inktonermoore-ai-proxy"
 
-# Routes are added once approved; until then the worker answers on its workers.dev URL.
-# routes = [
-#   { pattern = "dev.inktonermoore.ca/d/*", zone_name = "inktonermoore.ca" },
-#   { pattern = "dev.inktonermoore.ca/a/*", zone_name = "inktonermoore.ca" },
-# ]
+# Only these two paths on the dev host reach the worker; the rest is the Pages site.
+routes = [
+  { pattern = "dev.inktonermoore.ca/d/*", zone_name = "inktonermoore.ca" },
+  { pattern = "dev.inktonermoore.ca/a/*", zone_name = "inktonermoore.ca" },
+]

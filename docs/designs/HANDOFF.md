@@ -73,6 +73,28 @@ Still open, for the next session:
   replace and delete flows), seed templates, lazy routes, performance and
   accessibility passes, `SCHEMA.md` and `HARNESS.md`.
 
+## Session 1, part 2 (2026-12-05, after Parsa's yes)
+
+- **dev.inktonermoore.ca is live**: Parsa added the CNAME; the Pages domain is
+  active; noindex header, meta and disallow-all robots.txt verified on it.
+- **Dev Designs worker deployed**: `inktonermoore-ai-proxy-dev` (KV `designs-dev`
+  2cf95bffbcc04168a6745ac1a6a4014c, secrets `FIREBASE_SA` = DEV SA and
+  `HARNESS_KEY` = keyvault `westbrook_designs_harness_dev`). Zone routes
+  `dev.inktonermoore.ca/d/*` and `/a/*` point at it (wrangler skipped them, so they
+  were created through the API; they are on the zone now). Smoke-tested: neutral
+  404 page with noindex and CSP, 401 without login or harness key. Not yet tested
+  with a real staff login and PIN (needs the UI or a token).
+- **DEV Firestore rules**: the `designs` / `deletedDesigns` block above is released
+  (ruleset 52c7f71a; the previous one, 069b85c4, is the rollback).
+- **DEV sign-up turned off** (`disabledUserSignup = true`).
+- **Prod sign-up is ON** (checked read-only, not changed). Nothing in V1 or V2 creates
+  accounts from the browser, so turning it off is safe. Waiting on Parsa's go.
+- **Decision (Parsa, 2026-12-05): Designs ships to the main website** once the tab
+  exists ("it's a different tab and we're not touching other stuff"). So when the UI
+  is ready: prod KV, Designs on a prod worker env (`DESIGNS_ENV=prod`,
+  `FIREBASE_SA_PROD`), routes `inktonermoore.ca/d/*` and `/a/*`, the rules block on
+  prod, and the V2 staff release (move `STAFF_V2_REF` on `main`) via a PR to `main`.
+
 ## Waiting on Parsa
 
 1. **DNS for dev.inktonermoore.ca** (Cloudflare, zone inktonermoore.ca, DNS):
@@ -133,4 +155,4 @@ Still open, for the next session:
 
 ## Next session
 
-Start: Phase 4 finish + Phase 5. In `/home/user/Programming/InkTonerMoore/westbrook-designs` (branch `designs-phase1`, PR into `dev`), read this file and `docs/designs/PLAN.md`; if Parsa said yes, create the dev KV, set the dev worker secrets, deploy `--env dev` and the dev routes, and add the DEV rules; smoke-test publish end to end on staging; then build Phase 5 (lazy `/staff/designs` library, new-design flow, QR, scan or type a code) per the spec in `~/Downloads/Designs feature - build prompt.md`.
+Start: Phase 5. In `/home/user/Programming/InkTonerMoore/westbrook-designs` (branch `designs-phase1`, draft PR #28 into `dev`), read this file and `docs/designs/PLAN.md`; dev infra is all live (dev.inktonermoore.ca, dev worker + routes, DEV rules), so build Phase 5: the lazy `/staff/designs` library, new-design flow, QR, scan or type a code (staff app env vars `VITE_DESIGNS_API_URL=https://dev.inktonermoore.ca/d/_api` and `VITE_DESIGNS_PUBLIC_BASE=https://dev.inktonermoore.ca` on the staging Pages project), per the spec in `~/Downloads/Designs feature - build prompt.md`; then smoke-test publish end to end on dev.inktonermoore.ca. Designs ships to the main website when the UI is done (Parsa's decision, see above).
