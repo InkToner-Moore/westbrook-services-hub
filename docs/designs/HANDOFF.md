@@ -87,8 +87,12 @@ Still open, for the next session:
 - **DEV Firestore rules**: the `designs` / `deletedDesigns` block above is released
   (ruleset 52c7f71a; the previous one, 069b85c4, is the rollback).
 - **DEV sign-up turned off** (`disabledUserSignup = true`).
-- **Prod sign-up is ON** (checked read-only, not changed). Nothing in V1 or V2 creates
-  accounts from the browser, so turning it off is safe. Waiting on Parsa's go.
+- **Prod sign-up turned OFF** on Parsa's go (`disabledUserSignup = true`); a public
+  `accounts:signUp` probe now gets `ADMIN_ONLY_OPERATION`. Nothing in V1 or V2 creates
+  accounts from the browser; staff are added in the Firebase console.
+- **DEV login = live login** (Parsa asked): the DEV user `inktonermooredev@gmail.com`
+  (same uid) got the prod password hash through a scrypt import, so the live
+  email and password work on dev.inktonermoore.ca. The old DEV password is gone.
 - **Decision (Parsa, 2026-12-05): Designs ships to the main website** once the tab
   exists ("it's a different tab and we're not touching other stuff"). So when the UI
   is ready: prod KV, Designs on a prod worker env (`DESIGNS_ENV=prod`,
