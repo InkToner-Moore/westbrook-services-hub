@@ -1,5 +1,6 @@
 import { handleManager } from './manager.js';
 import { handleAnalytics } from './analytics.js';
+import { handleDesigns, isDesignsPath } from './designs/index.js';
 
 // AI Mode routing proxy (Cloudflare Worker).
 //
@@ -301,7 +302,12 @@ async function askGemini(env, userText) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
+    // Designs (published pages, assets, design endpoints) only run where a DESIGNS
+    // KV namespace is bound. Without it every path behaves exactly as before.
+    if (env.DESIGNS && isDesignsPath(new URL(request.url).pathname)) {
+      return handleDesigns(request, env, ctx);
+    }
     // ALLOWED_ORIGIN is one origin or a comma-separated list (staging and prod).
     const allowedList = (env.ALLOWED_ORIGIN || '').split(',').map((o) => o.trim()).filter(Boolean);
     const allowed = allowedList.length > 0;

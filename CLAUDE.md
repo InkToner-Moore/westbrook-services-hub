@@ -52,11 +52,13 @@ on Node 22. Only `yarn.lock` exists now (the stray `bun.lockb` and
 - `yarn build` — production build to `dist/`
 - `yarn build:dev` — build in development mode
 - `yarn lint` — ESLint
+- `yarn test` — Vitest unit tests (pure modules: `shared/`, `proxy/src/`)
 - `yarn preview` — preview the production build
 
-There is **no test framework and no `yarn type-check` script** configured. Don't
-invent `yarn test` or a `yarn type-check` script in instructions or CI. Verify
-changes with `yarn build` and `yarn lint`. For a real type-check, run
+`yarn test` runs **Vitest** (added for Designs, 2026-12-05) over pure modules only:
+`shared/**/*.test.ts` and `proxy/src/**/*.test.js`, in Node, no browser and no
+Firebase. There is **no `yarn type-check` script**; don't invent one. Verify
+changes with `yarn test`, `yarn build` and `yarn lint`. For a real type-check, run
 `yarn tsc -p tsconfig.app.json --noEmit` directly (the root `tsconfig.json` is
 solution-style with empty `files`, so a bare `tsc --noEmit` is a no-op).
 
